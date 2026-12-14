@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10234b">
+<title>Christmas Fun Arcade</title>
+<style>
+:root{--navy:#10234b;--white:#fff;--gold:#ffd45b}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;font-family:system-ui,Arial,sans-serif;color:white;background:linear-gradient(145deg,#173d70,#101c42 75%)}
+button{font:inherit;border:0;cursor:pointer;touch-action:manipulation}
+#app{height:100dvh;max-width:1400px;margin:auto;padding:clamp(8px,1.5vw,18px);display:flex;flex-direction:column;gap:10px}
+header{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:clamp(22px,3vw,36px);font-weight:1000;text-shadow:0 3px #07132e}.logo span{font-size:1.3em;margin-right:8px}
+.tools{display:flex;gap:8px}.round{width:50px;height:50px;border-radius:16px;background:#ffffff25;border:2px solid #ffffff60;color:#fff;font-size:25px}
+#home{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:clamp(8px,1.3vw,16px)}
+.tile{border:4px solid #ffffffa8;border-radius:24px;box-shadow:0 7px 0 #07132e80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:white;min-height:0;text-shadow:0 2px 2px #0005}
+.tile:active{transform:scale(.97)}.tile .emoji{font-size:clamp(48px,8vw,95px);line-height:1.1}.tile b{font-size:clamp(16px,2vw,24px)}.tile small{font-size:clamp(11px,1.2vw,15px);font-weight:700}
+.c1{background:linear-gradient(145deg,#ff6872,#b52c59)}.c2{background:linear-gradient(145deg,#59c5f0,#2858a4)}.c3{background:linear-gradient(145deg,#51d6a0,#087e70)}.c4{background:linear-gradient(145deg,#b59aff,#5942ae)}.c5{background:linear-gradient(145deg,#75d4ed,#3278b9)}.c6{background:linear-gradient(145deg,#ffd66a,#e87932)}
+#play{display:none;flex:1;min-height:0;flex-direction:column;gap:9px}
+#bar{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#title{font-size:clamp(19px,2.8vw,30px);font-weight:1000}
+#score{font-size:22px;font-weight:1000;background:#ffffff25;border-radius:14px;padding:7px 14px;min-width:85px;text-align:center}
+#stage{position:relative;flex:1;min-height:120px;border:4px solid #ffffffb5;border-radius:24px;overflow:hidden;background:#a9e4f7}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+#controls{height:76px;flex:none;display:flex;justify-content:center;align-items:center;gap:12px}
+.control{height:66px;min-width:min(42vw,220px);padding:0 20px;border-radius:20px;border:3px solid #fff9;background:linear-gradient(#ffe47e,#ffb438);color:#60330a;font-size:23px;font-weight:1000;box-shadow:0 5px 0 #a65c19}
+.control.alt{min-width:90px;background:linear-gradient(#b5eaff,#58aee0);color:#123c63;box-shadow:0 5px 0 #28658c}
+#overlay{display:none;position:absolute;inset:0;background:#10234be8;z-index:5;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:15px}
+#overIcon{font-size:clamp(65px,12vw,115px);line-height:1}#overText{font-size:clamp(24px,4vw,42px);font-weight:1000}
+#again{height:64px;padding:0 28px;border-radius:20px;background:#ffd45b;color:#63380b;font-size:23px;font-weight:1000;box-shadow:0 5px #a65c19}
+#hint{text-align:center;opacity:.75;font-size:13px;height:18px;flex:none}
+.snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}.flake{position:absolute;top:-30px;color:#fff;opacity:.65;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110vh)}}
+@media(max-width:650px){#home{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}.tile{border-radius:18px}#app{padding:7px;gap:7px}header{height:48px}.round{width:45px;height:45px}}
+@media(max-height:520px){#app{padding:5px;gap:4px}header{height:40px}.round{height:38px;width:38px}#controls{height:58px}.control{height:50px}#bar{height:42px}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div id="app">
+<header><div class="logo"><span>🎄</span> CHRISTMAS FUN!</div><div class="tools"><button class="round" id="sound" aria-label="Sound">🔊</button><button class="round" id="homeBtn" aria-label="Home">🏠</button></div></header>
+<main id="home">
+<button class="tile c1" data-game="hop"><span class="emoji">🎅</span><b>SANTA HOP</b><small>Tap to jump</small></button>
+<button class="tile c2" data-game="fly"><span class="emoji">🦌</span><b>REINDEER FLIGHT</b><small>Tap to fly</small></button>
+<button class="tile c3" data-game="dash"><span class="emoji">🦖</span><b>SNOW DASH</b><small>Jump over snow</small></button>
+<button class="tile c4" data-game="ski"><span class="emoji">⛷️</span><b>SANTA SKI</b><small>Move left and right</small></button>
+<button class="tile c5" data-game="catch"><span class="emoji">🎁</span><b>GIFT CATCH</b><small>Catch the presents</small></button>
+<button class="tile c6" data-game="tree"><span class="emoji">🎄</span><b>TREE BUILDER</b><small>Tap to decorate</small></button>
+</main>
+<section id="play">
+<div id="bar"><button class="round" id="back">⬅️</button><div id="title">SANTA HOP</div><div id="score">⭐ 0</div></div>
+<div id="stage"><canvas id="canvas"></canvas><div id="overlay"><div id="overIcon">🎉</div><div id="overText">WELL DONE!</div><button id="again">PLAY AGAIN ↻</button></div></div>
+<div id="controls"><button class="control" id="action">JUMP!</button><button class="control alt" id="left">◀</button><button class="control alt" id="right">▶</button></div>
+</section>
+<div id="hint">Big taps • Little games • Christmas magic</div>
+</div>
+<script>
+(()=>{
+const el=id=>document.getElementById(id), canvas=el('canvas'),ctx=canvas.getContext('2d');
+let gameName='',raf=0,last=0,active=false,muted=false,ac=null,score=0,W=0,H=0,p={},obstacles=[],particles=[],elapsed=0,spawn=0,keys={left:false,right:false},treeCount=0;
+const names={hop:'🎅 SANTA HOP',fly:'🦌 REINDEER FLIGHT',dash:'🦖 SNOW DASH',ski:'⛷️ SANTA SKI',catch:'🎁 GIFT CATCH',tree:'🎄 TREE BUILDER'};
+function sound(f=600,d=.1){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function resize(){let r=el('stage').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=Math.max(1,r.width);H=Math.max(1,r.height);canvas.width=Math.round(W*d);canvas.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0)}
+function reset(){
+ resize();score=0;elapsed=0;spawn=0;obstacles=[];particles=[];treeCount=0;
+ p={x:W*.22,y:H*.72,vy:0,w:42,h:48};
+ el('score').textContent='⭐ 0';el('overlay').style.display='none';el('controls').style.display='flex';
+ el('action').style.display=['ski','catch'].includes(gameName)?'none':'block';
+ el('left').style.display=gameName==='ski'?'block':'none';el('right').style.display=gameName==='ski'?'block':'none';
+ el('action').textContent=gameName==='fly'?'FLY!':gameName==='tree'?'ADD STAR!':'JUMP!';
+ if(gameName==='hop'||gameName==='dash')p.y=H*.72;
+ if(gameName==='fly')p.y=H*.45;
+ if(gameName==='ski'||gameName==='catch')p.x=W*.5;
+}
+function setScore(n=1){score+=n;el('score').textContent='⭐ '+score;sound(740,.07)}
+function pop(x,y){for(let i=0;i<15;i++)particles.push({x,y,vx:(Math.random()-.5)*5,vy:-Math.random()*5-1,life:40,color:['#ffdf58','#ff6477','#62e0b0','#fff'][i%4]})}
+function finish(){if(!active)return;active=false;cancelAnimationFrame(raf);el('controls').style.display='none';el('overlay').style.display='flex';el('overIcon').textContent=score>=8?'🏆':'🎉';el('overText').textContent=score>=8?'SUPER STAR!':'WELL DONE!';pop(W/2,H/2);[600,760,920].forEach((f,i)=>setTimeout(()=>sound(f,.22),i*160))}
+function jump(){if(!active)return;if(gameName==='tree'){treeCount++;setScore();pop(W/2,H*.42);if(treeCount>=10)finish();return}
+ if(gameName==='hop'||gameName==='dash'){if(p.y>=H*.72-1){p.vy=-H*.72; sound(470,.08)}}
+ if(gameName==='fly'){p.vy=-H*.85;sound(520,.08)}
+}
+function start(id){cancelAnimationFrame(raf);gameName=id;el('home').style.display='none';el('play').style.display='flex';el('title').textContent=names[id];reset();active=true;last=0;raf=requestAnimationFrame(frame)}
+function backHome(){active=false;cancelAnimationFrame(raf);el('play').style.display='none';el('home').style.display='grid';el('overlay').style.display='none'}
+function frame(now){if(!active)return;let dt=last?Math.min((now-last)/16.67,2):1;last=now;update(dt);draw();if(active)raf=requestAnimationFrame(frame)}
+function update(dt){
+ elapsed+=dt;spawn+=dt;
+ if(gameName==='hop'||gameName==='dash'){
+  p.vy+=.58*dt;p.y+=p.vy*dt;let floor=H*.72;if(p.y>floor){p.y=floor;p.vy=0}
+  if(spawn>78){spawn=0;obstacles.push({x:W+35,y:floor-29,size:38,emoji:Math.random()>.5?'⛄':'🎁'})}
+  let speed=gameName==='hop'?3.4:4.1;obstacles.forEach(o=>o.x-=speed*dt);obstacles=obstacles.filter(o=>o.x>-60);
+  for(let o of obstacles){if(!o.hit&&o.x<p.x+p.w-5&&o.x+o.size>p.x+5&&p.y+p.h-8>o.y+5){finish();return}if(!o.counted&&o.x+o.size<p.x){o.counted=true;setScore()}}
+  if(elapsed>900){finish();return}
+ }
+ if(gameName==='fly'){
+  p.vy+=.28*dt;p.y+=p.vy*dt;
+  if(spawn>90){spawn=0;let gap=Math.max(H*.43,150),top=35+Math.random()*Math.max(15,H-gap-70);obstacles.push({x:W+35,top,gap,passed:false})}
+  obstacles.forEach(o=>o.x-=3.1*dt);obstacles=obstacles.filter(o=>o.x>-40);
+  for(let o of obstacles){if(p.x+26>o.x-13&&p.x-12<o.x+13&&(p.y<o.top||p.y+30>o.top+o.gap)){finish();return}if(!o.passed&&o.x<p.x){o.passed=true;setScore()}}
+  if(p.y<0||p.y+30>H){finish();return}
+ }
+ if(gameName==='ski'){
+  p.x+=((keys.right?1:0)-(keys.left?1:0))*5.2*dt;p.x=Math.max(25,Math.min(W-25,p.x));
+  if(spawn>40){spawn=0;obstacles.push({x:30+Math.random()*(W-60),y:-30,emoji:Math.random()>.5?'🌲':'⛄',counted:false})}
+  obstacles.forEach(o=>o.y+=3.4*dt);obstacles=obstacles.filter(o=>o.y<H+35);
+  for(let o of obstacles){if(!o.hit&&Math.abs(o.x-p.x)<27&&Math.abs(o.y-H*.76)<28){finish();return}if(!o.counted&&o.y>H*.84){o.counted=true;setScore()}}
+ }
+ if(gameName==='catch'){
+  p.x+=((keys.right?1:0)-(keys.left?1:0))*6*dt;p.x=Math.max(30,Math.min(W-30,p.x));
+  if(spawn>43){spawn=0;obstacles.push({x:30+Math.random()*(W-60),y:-30,emoji:['🎁','🍬','⭐'][Math.floor(Math.random()*3)],hit:false})}
+  obstacles.forEach(o=>o.y+=3.2*dt);obstacles=obstacles.filter(o=>o.y<H+30);
+  for(let o of obstacles){if(!o.hit&&Math.abs(o.x-p.x)<42&&Math.abs(o.y-H*.82)<38){o.hit=true;setScore();pop(o.x,o.y)}}
+  if(score>=10){finish();return}
+ }
+ if(gameName==='tree'&&treeCount>=10){finish();return}
+ particles=particles.filter(a=>a.life>0);particles.forEach(a=>{a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=.15*dt;a.life-=dt});
+}
+function txt(s,x,y,size){ctx.font=`${size}px system-ui, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y)}
+function draw(){
+ ctx.clearRect(0,0,W,H);let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#66bde9');grad.addColorStop(1,'#eafaff');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ for(let i=0;i<24;i++){let x=(i*83+elapsed*.45)%(W+10),y=(i*57+elapsed*.7)%(H+10);txt('❄',x,y,12+(i%3)*3)}
+ if(['hop','dash'].includes(gameName)){
+  ctx.fillStyle='#fff';ctx.fillRect(0,H*.72+8,W,H);ctx.fillStyle='#9bdff4';ctx.fillRect(0,H*.72+5,W,8);
+  txt(gameName==='hop'?'🎅':'🦖',p.x+20,p.y+23,43);obstacles.forEach(o=>txt(o.emoji,o.x+19,o.y+15,35));
+ }
+ if(gameName==='fly'){txt('🦌',p.x+5,p.y+12,43);obstacles.forEach(o=>{ctx.fillStyle='#168b62';ctx.fillRect(o.x-14,0,28,o.top);ctx.fillRect(o.x-14,o.top+o.gap,28,H);txt('🎄',o.x,o.top-9,22);txt('🎄',o.x,o.top+o.gap+12,22)})}
+ if(gameName==='ski'){ctx.fillStyle='#fff';ctx.fillRect(0,H*.84,W,H*.16);txt('⛷️',p.x,H*.76,46);obstacles.forEach(o=>txt(o.emoji,o.x,o.y,37))}
+ if(gameName==='catch'){ctx.fillStyle='#fff';ctx.fillRect(0,H*.88,W,H*.12);txt('🧺',p.x,H*.85,55);obstacles.forEach(o=>txt(o.emoji,o.x,o.y,35))}
+ if(gameName==='tree'){txt('🎄',W/2,H*.59,Math.min(H*.72,300));for(let i=0;i<treeCount;i++){let a=(i/10)*Math.PI*2;txt('⭐',W/2+Math.cos(a)*Math.min(75,W*.17),H*.47+Math.sin(a)*Math.min(70,H*.17),27)}txt('⭐',W/2,H*.25,Math.max(30,treeCount*3+20))}
+ particles.forEach(a=>{ctx.globalAlpha=Math.max(0,a.life/40);ctx.fillStyle=a.color;ctx.beginPath();ctx.arc(a.x,a.y,4,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
+}
+el('home').querySelectorAll('.tile').forEach(b=>b.addEventListener('click',()=>start(b.dataset.game)));
+el('homeBtn').onclick=backHome;el('back').onclick=backHome;el('again').onclick=()=>start(gameName);
+el('sound').onclick=()=>{muted=!muted;el('sound').textContent=muted?'🔇':'🔊';if(!muted)sound(700,.1)};
+el('action').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+function hold(id,k){let b=el(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>keys[k]=false))}
+hold('left','left');hold('right','right');
+el('stage').addEventListener('pointerdown',e=>{if(!active)return;if(gameName==='tree'||gameName==='hop'||gameName==='dash'||gameName==='fly')jump();else{let r=canvas.getBoundingClientRect();p.x=Math.max(25,Math.min(W-25,e.clientX-r.left))}});
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keys.left=true;if(e.key==='ArrowRight')keys.right=true;if(e.key===' '||e.key==='ArrowUp')jump()});
+window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.left=false;if(e.key==='ArrowRight')keys.right=false});
+window.addEventListener('resize',()=>{if(el('play').style.display==='flex'){resize();p.x=Math.min(p.x,W-25)}});
+for(let i=0;i<22;i++){let f=document.createElement('i');f.className='flake';f.textContent='❄';f.style.left=Math.random()*100+'%';f.style.animationDuration=(8+Math.random()*12)+'s';f.style.animationDelay=(-Math.random()*15)+'s';f.style.fontSize=(10+Math.random()*14)+'px';el('snow').appendChild(f)}
+})();
+</script>
+</body>
+</html>
